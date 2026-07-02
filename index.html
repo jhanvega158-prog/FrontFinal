@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.4/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="loader" class="loader-overlay d-none">
+    <div class="spinner-border text-white" role="status"><span class="visually-hidden">Cargando...</span></div>
+  </div>
+
+  <div id="alertPlaceholder" class="position-fixed top-0 start-50 translate-middle-x w-100 p-3" style="z-index: 1080;"></div>
+
+  <main class="app-shell">
+    <section id="loginView" class="vh-100 d-flex align-items-center justify-content-center bg-light">
+      <div class="card shadow-sm login-card">
+        <div class="card-body p-4">
+          <h2 class="card-title text-center mb-3">Ingreso al sistema</h2>
+          <p class="text-center text-muted mb-3">Accede con tu usuario y contraseña o crea una cuenta nueva.</p>
+          <div class="d-flex justify-content-center gap-2 mb-4">
+            <button id="showLoginFormButton" class="btn btn-outline-primary btn-sm active">Ingresar</button>
+            <button id="showRegisterFormButton" class="btn btn-outline-secondary btn-sm">Registrarse</button>
+          </div>
+          <div id="loginFormWrapper">
+            <form id="loginForm" novalidate>
+              <div class="mb-3">
+                <label for="loginUsername" class="form-label">Usuario</label>
+                <input type="text" id="loginUsername" class="form-control" required />
+                <div class="invalid-feedback">El usuario es requerido.</div>
+              </div>
+              <div class="mb-3">
+                <label for="loginPassword" class="form-label">Contraseña</label>
+                <input type="password" id="loginPassword" class="form-control" required />
+                <div class="invalid-feedback">La contraseña es requerida.</div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+            </form>
+          </div>
+          <div id="registerFormWrapper" class="d-none">
+            <form id="registerForm" novalidate>
+              <div class="mb-3">
+                <label for="registerUsername" class="form-label">Usuario</label>
+                <input type="text" id="registerUsername" class="form-control" required />
+                <div class="invalid-feedback">El usuario es requerido.</div>
+              </div>
+              <div class="mb-3">
+                <label for="registerEmail" class="form-label">Email</label>
+                <input type="email" id="registerEmail" class="form-control" required />
+                <div class="invalid-feedback">Ingresa un correo válido.</div>
+              </div>
+              <div class="mb-3">
+                <label for="registerPassword" class="form-label">Contraseña</label>
+                <input type="password" id="registerPassword" class="form-control" required />
+                <div class="invalid-feedback">La contraseña es requerida.</div>
+              </div>
+              <div class="mb-3">
+                <label for="registerRole" class="form-label">Rol</label>
+                <select id="registerRole" class="form-select" required>
+                  <option value="">Selecciona un rol</option>
+                  <option value="ADMIN">Administrador</option>
+                  <option value="USER">Usuario</option>
+                  <option value="GUEST">Invitado</option>
+                </select>
+                <div class="invalid-feedback">Selecciona un rol.</div>
+              </div>
+              <button type="submit" class="btn btn-success w-100">Registrar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mainView" class="d-none">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+        <div class="container-fluid">
+          <span class="navbar-brand mb-0 h1"><i class="bi bi-speedometer2 me-2"></i>Admin Panel</span>
+          <div class="d-flex align-items-center gap-3">
+            <span id="userInfo" class="text-white"></span>
+            <button id="logoutButton" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="d-flex page-body">
+        <aside class="sidebar bg-white shadow-sm" id="sidebarMenu">
+          <div class="sidebar-header p-3 border-bottom">
+            <h5 class="mb-0">Menú</h5>
+            <small id="roleBadge" class="text-muted">Rol</small>
+          </div>
+          <div class="list-group list-group-flush" id="menuItems">
+            <button class="list-group-item list-group-item-action active" data-section="dashboardSection"><i class="bi bi-house-door me-2"></i>Dashboard</button>
+            <button class="list-group-item list-group-item-action" data-section="usuariosSection"><i class="bi bi-people-fill me-2"></i>Usuarios</button>
+            <button class="list-group-item list-group-item-action" data-section="clientesSection"><i class="bi bi-person-lines-fill me-2"></i>Clientes</button>
+            <button class="list-group-item list-group-item-action" data-section="empleadosSection"><i class="bi bi-person-badge-fill me-2"></i>Empleados</button>
+            <button class="list-group-item list-group-item-action" data-section="perfilesSection"><i class="bi bi-journal-text me-2"></i>Perfiles</button>
+            <button class="list-group-item list-group-item-action" data-section="proyectosSection"><i class="bi bi-kanban-fill me-2"></i>Proyectos</button>
+            <button class="list-group-item list-group-item-action" data-section="reportesSection"><i class="bi bi-file-earmark-bar-graph-fill me-2"></i>Reportes</button>
+            <button class="list-group-item list-group-item-action" data-section="welcomeSection"><i class="bi bi-door-open-fill me-2"></i>Bienvenida</button>
+          </div>
+        </aside>
+
+        <section class="content-area p-4">
+          <div id="dashboardSection" class="main-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h3>Panel principal</h3>
+                <p class="text-muted">Resumen rápido de la actividad del sistema.</p>
+              </div>
+            </div>
+            <div class="row g-3 mb-4" id="dashboardCards">
+              <div class="col-md-3">
+                <div class="card border-start border-4 border-primary shadow-sm">
+                  <div class="card-body">
+                    <h6 class="card-title text-uppercase">Usuarios</h6>
+                    <h2 id="countUsers" class="card-text">0</h2>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="card border-start border-4 border-success shadow-sm">
+                  <div class="card-body">
+                    <h6 class="card-title text-uppercase">Clientes</h6>
+                    <h2 id="countClientes" class="card-text">0</h2>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="card border-start border-4 border-warning shadow-sm">
+                  <div class="card-body">
+                    <h6 class="card-title text-uppercase">Proyectos</h6>
+                    <h2 id="countProyectos" class="card-text">0</h2>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="card border-start border-4 border-info shadow-sm">
+                  <div class="card-body">
+                    <h6 class="card-title text-uppercase">Reportes</h6>
+                    <h2 id="countReportes" class="card-text">1</h2>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row gy-4">
+              <div class="col-lg-8">
+                <div class="card shadow-sm">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Actividad reciente</h6>
+                    <small class="text-muted">Actualizado en tiempo real</small>
+                  </div>
+                  <div class="card-body">
+                    <p class="text-muted">El panel central muestra los recursos disponibles y permite consultar los módulos del sistema sin recargar la página.</p>
+                    <ul class="list-group list-group-flush">
+                      <li class="list-group-item">Módulos habilitados según tu rol.</li>
+                      <li class="list-group-item">Gestión de recursos y reportes rápidos.</li>
+                      <li class="list-group-item">Interfaz responsive con Bootstrap.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="card shadow-sm text-white bg-secondary h-100">
+                  <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                      <h5 class="card-title">Control de roles</h5>
+                      <p class="card-text">ADMIN, USER y GUEST tienen acceso personalizado a las opciones del sistema.</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                      <span class="badge bg-primary">ADMIN</span>
+                      <span class="badge bg-success">USER</span>
+                      <span class="badge bg-warning text-dark">GUEST</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="welcomeSection" class="main-section d-none">
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <h3>Bienvenida</h3>
+                <p class="text-muted">Bienvenido al sistema. Tu rol actual tiene acceso limitado.</p>
+                <div class="alert alert-info" role="alert">
+                  Solo puedes ver esta pantalla. Contacta a un administrador para más permisos.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="usuariosSection" class="main-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h3>Usuarios</h3>
+                <p class="text-muted">Gestiona usuarios, roles y permisos.</p>
+              </div>
+              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editUserModal" data-mode="create"><i class="bi bi-plus-circle me-2"></i>Nuevo usuario</button>
+            </div>
+            <div class="card shadow-sm mb-4">
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="clientesSection" class="main-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h3>Clientes</h3>
+                <p class="text-muted">Registra y administra información de clientes.</p>
+              </div>
+              <div class="input-group w-50">
+                <input type="text" id="clienteSearch" class="form-control" placeholder="Buscar por nombre" />
+                <button id="searchClientesButton" class="btn btn-outline-primary" type="button"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <div class="card shadow-sm">
+                  <div class="card-body">
+                    <h5 class="card-title">Agregar cliente</h5>
+                    <form id="clienteForm" novalidate>
+                      <input type="hidden" id="clienteId" />
+                      <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" id="clienteNombre" class="form-control" required />
+                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Correo</label>
+                        <input type="email" id="clienteCorreo" class="form-control" required />
+                        <div class="invalid-feedback">Ingresa un correo válido.</div>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" id="clienteTelefono" class="form-control" required />
+                        <div class="invalid-feedback">El teléfono es obligatorio.</div>
+                      </div>
+                      <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Guardar</button>
+                        <button type="button" id="cancelClienteButton" class="btn btn-secondary">Cancelar</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-7">
+                <div class="card shadow-sm">
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th class="text-end">Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody id="clientesTableBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="empleadosSection" class="main-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h3>Empleados</h3>
+                <p class="text-muted">Administra empleos, cargos y perfiles.</p>
+              </div>
+              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editEmpleadoModal" data-mode="create"><i class="bi bi-plus-circle me-2"></i>Nuevo empleado</button>
+            </div>
+            <div class="card shadow-sm mb-4">
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Cargo</th>
+                        <th>Correo</th>
+                        <th>Perfil</th>
+                        <th class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="empleadosTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="perfilesSection" class="main-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h3>Perfiles</h3>
+                <p class="text-muted">Define especialidades y niveles profesionales.</p>
+              </div>
+              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editPerfilModal" data-mode="create"><i class="bi bi-plus-circle me-2"></i>Nuevo perfil</button>
+            </div>
+            <div class="card shadow-sm mb-4">
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Especialidad</th>
+                        <th>Nivel</th>
+                        <th class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="perfilesTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="proyectosSection" class="main-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h3>Proyectos</h3>
+                <p class="text-muted">Crea y administra proyectos con clientes y empleados asignados.</p>
+              </div>
+              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProyectoModal" data-mode="create"><i class="bi bi-plus-circle me-2"></i>Nuevo proyecto</button>
+            </div>
+            <div class="card shadow-sm mb-4">
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Cliente</th>
+                        <th>Presupuesto</th>
+                        <th>Fecha</th>
+                        <th class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="proyectosTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="reportesSection" class="main-section d-none">
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <h3>Reportes</h3>
+                    <p class="text-muted">Descarga reportes en PDF de los proyectos.</p>
+                  </div>
+                  <button id="downloadReportButton" class="btn btn-danger"><i class="bi bi-file-earmark-pdf-fill me-2"></i>Descargar PDF</button>
+                </div>
+                <div class="alert alert-secondary mb-0">Usa el botón para solicitar el reporte desde el endpoint /api/reportes/proyectos.</div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="mt-4 text-center text-muted small">FrontProyecto &copy; 2026 - Interfaz SPA con Bootstrap y Fetch API</footer>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modales -->
+  <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Usuario</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="userForm" novalidate>
+            <input type="hidden" id="userId" />
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+              <input type="text" id="userUsername" class="form-control" required />
+              <div class="invalid-feedback">El username es obligatorio.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" id="userEmail" class="form-control" required />
+              <div class="invalid-feedback">Ingresa un email válido.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" id="userPassword" class="form-control" />
+              <div class="form-text">Dejar vacío si no deseas cambiar la contraseña.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Rol</label>
+              <select id="userRole" class="form-select" required>
+                <option value="">Selecciona un rol</option>
+                <option value="ADMIN">Administrador</option>
+                <option value="USER">Usuario</option>
+                <option value="GUEST">Invitado</option>
+              </select>
+              <div class="invalid-feedback">El rol es obligatorio.</div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editEmpleadoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Empleado</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="empleadoForm" novalidate>
+            <input type="hidden" id="empleadoId" />
+            <div class="mb-3">
+              <label class="form-label">Nombre</label>
+              <input type="text" id="empleadoNombre" class="form-control" required />
+              <div class="invalid-feedback">El nombre es obligatorio.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Cargo</label>
+              <input type="text" id="empleadoCargo" class="form-control" required />
+              <div class="invalid-feedback">El cargo es obligatorio.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Correo</label>
+              <input type="email" id="empleadoCorreo" class="form-control" required />
+              <div class="invalid-feedback">Ingresa un correo válido.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Perfil</label>
+              <select id="empleadoPerfil" class="form-select" required>
+                <option value="">Selecciona un perfil</option>
+              </select>
+              <div class="invalid-feedback">El perfil es obligatorio.</div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editPerfilModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Perfil</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="perfilForm" novalidate>
+            <input type="hidden" id="perfilId" />
+            <div class="mb-3">
+              <label class="form-label">Biografía</label>
+              <textarea id="perfilBio" class="form-control" rows="3" required></textarea>
+              <div class="invalid-feedback">La biografía es obligatoria.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Especialidad</label>
+              <input type="text" id="perfilEspecialidad" class="form-control" required />
+              <div class="invalid-feedback">La especialidad es obligatoria.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nivel</label>
+              <input type="text" id="perfilNivel" class="form-control" required />
+              <div class="invalid-feedback">El nivel es obligatorio.</div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editProyectoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Proyecto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="proyectoForm" novalidate>
+            <input type="hidden" id="proyectoId" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Nombre</label>
+                <input type="text" id="proyectoNombre" class="form-control" required />
+                <div class="invalid-feedback">El nombre es obligatorio.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Fecha Inicio</label>
+                <input type="date" id="proyectoFecha" class="form-control" required />
+                <div class="invalid-feedback">La fecha de inicio es obligatoria.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Cliente</label>
+                <select id="proyectoCliente" class="form-select" required>
+                  <option value="">Selecciona un cliente</option>
+                </select>
+                <div class="invalid-feedback">El cliente es obligatorio.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Presupuesto</label>
+                <input type="number" id="proyectoPresupuesto" class="form-control" required min="0" step="0.01" />
+                <div class="invalid-feedback">El presupuesto es obligatorio.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Descripción</label>
+                <textarea id="proyectoDescripcion" class="form-control" rows="3" required></textarea>
+                <div class="invalid-feedback">La descripción es obligatoria.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Empleados</label>
+                <select id="proyectoEmpleados" class="form-select" multiple required></select>
+                <div class="invalid-feedback">Selecciona al menos un empleado.</div>
+              </div>
+            </div>
+            <div class="mt-4 d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Confirmar acción</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmMessage">¿Estás seguro de eliminar este registro?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" id="confirmDeleteButton" class="btn btn-danger">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
